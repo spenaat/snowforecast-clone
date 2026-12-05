@@ -772,6 +772,7 @@ function wetBulb(T,RH){
   RH=Math.max(5,Math.min(99,RH));
   return T*Math.atan(0.151977*Math.sqrt(RH+8.313659))+Math.atan(T+RH)-Math.atan(RH-1.676331)+0.00391838*Math.pow(RH,1.5)*Math.atan(0.023101*RH)-4.686035;
 }
+/* poměr sníh : voda (10 = 1 mm vody → 10 mm = 1 cm sněhu) */
 function snowRatio(T){return T>-1?8:T>-4?10:T>-8?12:14}
 function chill(T,v){
   if(T>10||v<4.8)return T;
@@ -808,7 +809,7 @@ function hourOf(d,i,E,refine){
   if(refine&&P!=null){
     const Tw=rh!=null?wetBulb(T,rh):T;
     const f=Tw<=0.5?1:Tw>=2?0:(2-Tw)/1.5;
-    sn=P*f*snowRatio(T);rn=P*(1-f);
+    sn=P*f*snowRatio(T)/10;rn=P*(1-f); /* mm vody × poměr = mm sněhu → /10 = cm */
   }else{
     sn=g(h,"snowfall",i)||0;rn=(g(h,"rain",i)||0)+(g(h,"showers",i)||0);
   }
